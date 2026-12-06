@@ -82,3 +82,15 @@ export const login = async (req, res) => {
     res.status(500).json({ message: "Erreur serveur." });
   }
 };
+export const me = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ message: "Utilisateur introuvable." });
+    }
+    res.json({ user: formatUser(user) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+};
