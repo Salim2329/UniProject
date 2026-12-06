@@ -108,3 +108,79 @@ export const createMembership = async (req, res) => {
     res.status(500).json({ message: "Erreur serveur." });
   }
 };
+
+export const getMemberships = async (req, res) => {
+  try {
+    const { filter } = req.query;
+
+    if (filter !== undefined && filter !== "received" && filter !== "sent") {
+      return res.status(400).json({ message: "Filtre invalide." });
+    }
+
+    const received =
+      filter === "sent" ? [] : await Membership.find({ targetUserId: req.user.id });
+    const sent = filter === "received" ? [] : await Membership.find({ owner: req.user.id });
+
+    // Fusion sans doublon, puis tri du plus récent au plus ancien
+    const unique = new Map();
+    [...received, ...sent].forEach((m) => unique.set(String(m._id), m));
+    const memberships = [...unique.values()].sort((a, b) => b.createdAt - a.createdAt);
+
+    res.json({ memberships });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+};
+
+export const respondToMembership = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { statut } = req.body;
+
+    if (!isValidId(id)) {
+      return res.status(400).json({ message: "Identifiant invalide." });
+    }
+    if (statut !== "accepted" && statut !== "rejected") {
+      return res.status(400).json({ message: "Statut invalide." });
+    }
+
+    const membership = await Membership.findById(id);
+
+    // Invisible pour quiconque n'est ni l'initiateur ni le destinataire
+    const isInitiator = isSameId(membership?.owner, req.user.id);
+    const isTarget = isSameId(membership?.targetUserId, req.user.id);
+    if (!membership || (!isInitiator && !isTarget)) {
+      return res.status(404).json({ message: "Adhésion introuvable." });
+    }
+
+    // Seul le destinataire décide
+    if (!isTarget) {
+      return res.status(403).json({ message: "Seul le destinataire peut répondre." });
+    }
+
+    if (membership.statut !== "pending") {
+      return res.status(409).json({ message: "Cette demande a déjà été traitée." });
+    }
+
+    const project = await Project.findById(membership.projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Projet introuvable." });
+    }
+
+    // Le filtre sur "pending" évite une double réponse simultanée
+    const updated = await Membership.findOneAndUpdate(
+      { _id: id, statut: "pending" },
+      { statut },
+      { new: true, runValidators: true }
+    );
+    if (!updated) {
+      return res.status(409).json({ message: "Cette demande a déjà été traitée." });
+    }
+
+    res.json({ membership: updated });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+};
