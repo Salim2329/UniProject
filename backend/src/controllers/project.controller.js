@@ -29,12 +29,16 @@ export const getMemberProjectIds = async (userId) => {
 };
 
 // Règle unique de visibilité
-export const canViewProject = (project, user, memberProjectIds) =>
-  project.visibility === "public" ||
+// Équipe du projet : propriétaire, membre accepté, encadrant, admin
+export const isProjectTeam = (project, user, memberProjectIds) =>
   user.role === "admin" ||
   isSameId(project.owner, user.id) ||
   isSameId(project.supervisorId, user.id) ||
   memberProjectIds.has(String(project._id));
+
+// Règle unique de visibilité d'un projet
+export const canViewProject = (project, user, memberProjectIds) =>
+  project.visibility === "public" || isProjectTeam(project, user, memberProjectIds);
 
 // Résumé public d'un utilisateur : jamais d'e-mail ni de mot de passe
 const getUserSummary = async (userId) => {
