@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
@@ -14,10 +15,7 @@ app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json({ limit: "10kb" }));
 
 // 4. Routes
-// Route TEMPORAIRE de test, à supprimer après l'étape 2.1
-app.get("/api/health", (req, res) => {
-  res.json({ message: "API UniProject opérationnelle." });
-});
+app.use("/api/auth", authRoutes);
 
 // 5. Route introuvable (404)
 app.use((req, res) => {
