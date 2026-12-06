@@ -5,8 +5,10 @@ import {
   getProjectById,
   updateProject,
   deleteProject,
+  setSupervisor,
+  getSupervisedProjects,
 } from "../controllers/project.controller.js";
-import { protect } from "../middleware/auth.js";
+import { protect, adminOnly } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -15,8 +17,15 @@ router.use(protect);
 
 router.get("/", getProjects);
 router.post("/", createProject);
+
+// "/supervised" AVANT "/:id", sinon Express le prendrait pour un identifiant
+router.get("/supervised", getSupervisedProjects);
+
 router.get("/:id", getProjectById);
 router.put("/:id", updateProject);
 router.delete("/:id", deleteProject);
+
+// Réservé aux administrateurs : protect (ci-dessus) puis adminOnly
+router.put("/:id/supervisor", adminOnly, setSupervisor);
 
 export default router;

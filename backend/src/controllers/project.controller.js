@@ -293,8 +293,67 @@ export const deleteProject = async (req, res) => {
     // Supprimer aussi ses adhésions (filtre précis, jamais de filtre vide)
     await Membership.deleteMany({ projectId: id });
     await Task.deleteMany({ projectId: id });
-    
+
     res.json({ message: "Projet supprimé." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+};
+export const setSupervisor = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { supervisorId } = req.body;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Identifiant invalide." });
+    }
+    if (supervisorId === undefined) {
+      return res.status(400).json({
+        message: "Le champ supervisorId est obligatoire (null pour retirer l'encadrant).",
+      });
+    }
+    if (
+      supervisorId !== null &&
+      (typeof supervisorId !== "string" || !mongoose.isValidObjectId(supervisorId))
+    ) {
+      return res.status(400).json({ message: "Identifiant invalide." });
+    }
+
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ message: "Projet introuvable." });
+    }
+
+    if (supervisorId !== null) {
+      const user = await User.findById(supervisorId);
+      if (!user) {
+        return res.status(404).json({ message: "Utilisateur introuvable." });
+      }
+    }
+
+    const updated = await Project.findOneAndUpdate(
+      { _id: id },
+      { supervisorId },
+      { new: true, runValidators: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ message: "Projet introuvable." });
+    }
+
+    res.json({ project: updated });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+};
+
+export const getSupervisedProjects = async (req, res) => {
+  try {
+    const projects = await Project.find({ supervisorId: req.user.id }).sort({
+      createdAt: -1,
+    });
+    res.json({ projects });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Erreur serveur." });
