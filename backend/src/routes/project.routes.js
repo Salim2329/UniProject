@@ -5,8 +5,8 @@ import {
   getProjectById,
   updateProject,
   deleteProject,
-} from "../controllers/projectController.js";
-import { protect } from "../middleware/authMiddleware.js";
+} from "../controllers/project.controller.js";
+import { protect } from "../middleware/auth.js";
 
 const router = express.Router();
 
