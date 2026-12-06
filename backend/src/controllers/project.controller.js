@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Project from "../models/Project.js";
 import Membership from "../models/Membership.js";
 import User from "../models/User.js";
+import Task from "../models/Task.js";
 
 const STATUTS = ["planifie", "en_cours", "termine"];
 const VISIBILITIES = ["public", "private"];
@@ -291,8 +292,8 @@ export const deleteProject = async (req, res) => {
 
     // Supprimer aussi ses adhésions (filtre précis, jamais de filtre vide)
     await Membership.deleteMany({ projectId: id });
-    // Phase 5 : supprimer aussi ses tâches avec { projectId: id }
-
+    await Task.deleteMany({ projectId: id });
+    
     res.json({ message: "Projet supprimé." });
   } catch (err) {
     console.error(err);

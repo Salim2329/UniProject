@@ -14,6 +14,32 @@ const STATUTS = ["a_faire", "en_cours", "terminee"];
 const isFilled = (value) => typeof value === "string" && value.trim() !== "";
 const isValidId = (value) => typeof value === "string" && mongoose.isValidObjectId(value);
 
+const OTHER_FIELDS = ["titre", "description", "priorite", "deadline", "assignedTo"];
+
+// L'assigné doit être le propriétaire ou un membre accepté du projet
+const isAssignable = async (project, userId) => {
+  if (isSameId(userId, project.owner)) return true;
+  const memberIds = await getMemberProjectIds(userId);
+  return memberIds.has(String(project._id));
+};
+
+// Tâche visible seulement par l'équipe de son projet, sinon null
+const findAccessibleTask = async (id, user) => {
+  const task = await Task.findById(id);
+  if (!task) return null;
+  const project = await Project.findById(task.projectId);
+  if (!project) return null;
+  const memberProjectIds = await getMemberProjectIds(user.id);
+  if (!isProjectTeam(project, user, memberProjectIds)) return null;
+  return { task, project };
+};
+
+// Créateur de la tâche, propriétaire du projet ou admin
+const canManageTask = (task, project, user) =>
+  user.role === "admin" ||
+  isSameId(task.owner, user.id) ||
+  isSameId(project.owner, user.id);
+
 export const createTask = async (req, res) => {
   try {
     const { projectId, titre, description, priorite, statut, deadline, assignedTo } = req.body;
@@ -62,14 +88,10 @@ export const createTask = async (req, res) => {
     }
 
     // L'assigné doit être le propriétaire ou un membre accepté
-    if (assignedTo) {
-      const assigneeIsOwner = isSameId(assignedTo, project.owner);
-      const assigneeProjects = await getMemberProjectIds(assignedTo);
-      if (!assigneeIsOwner && !assigneeProjects.has(String(project._id))) {
-        return res
-          .status(400)
-          .json({ message: "L'utilisateur assigné n'est pas membre du projet." });
-      }
+    if (assignedTo && !(await isAssignable(project, assignedTo))) {
+      return res
+        .status(400)
+        .json({ message: "L'utilisateur assigné n'est pas membre du projet." });
     }
 
     // Objet construit champ par champ : owner vient du token, jamais du corps
@@ -123,6 +145,138 @@ export const getTasks = async (req, res) => {
     const tasks = all.filter((t) => allowed.has(String(t.projectId)));
 
     res.json({ tasks });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+};
+
+export const updateTask = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidId(id)) {
+      return res.status(400).json({ message: "Identifiant invalide." });
+    }
+
+    const found = await findAccessibleTask(id, req.user);
+    if (!found) {
+      return res.status(404).json({ message: "Tâche introuvable." });
+    }
+    const { task, project } = found;
+
+    const canManage = canManageTask(task, project, req.user);
+    const isAssignee = isSameId(task.assignedTo, req.user.id);
+
+    if (!canManage) {
+      if (!isAssignee) {
+        return res
+          .status(403)
+          .json({ message: "Vous n'avez pas le droit de modifier cette tâche." });
+      }
+      if (OTHER_FIELDS.some((field) => req.body[field] !== undefined)) {
+        return res
+          .status(403)
+          .json({ message: "L'utilisateur assigné peut seulement modifier le statut." });
+      }
+    }
+
+    // Mise à jour partielle : seulement les champs fournis.
+    // projectId et owner sont volontairement ignorés.
+    const maj = {};
+
+    if (req.body.titre !== undefined) {
+      if (!isFilled(req.body.titre)) {
+        return res.status(400).json({ message: "Le titre ne peut pas être vide." });
+      }
+      maj.titre = req.body.titre;
+    }
+    if (req.body.description !== undefined) {
+      if (typeof req.body.description !== "string") {
+        return res.status(400).json({ message: "Description invalide." });
+      }
+      maj.description = req.body.description;
+    }
+    if (req.body.priorite !== undefined) {
+      if (!PRIORITES.includes(req.body.priorite)) {
+        return res.status(400).json({ message: "Priorité invalide." });
+      }
+      maj.priorite = req.body.priorite;
+    }
+    if (req.body.statut !== undefined) {
+      if (!STATUTS.includes(req.body.statut)) {
+        return res.status(400).json({ message: "Statut invalide." });
+      }
+      maj.statut = req.body.statut;
+    }
+    if (req.body.deadline !== undefined) {
+      if (req.body.deadline === null) {
+        maj.deadline = null;
+      } else {
+        const date = new Date(req.body.deadline);
+        if (!isFilled(req.body.deadline) || isNaN(date)) {
+          return res.status(400).json({ message: "Date invalide." });
+        }
+        maj.deadline = date;
+      }
+    }
+    if (req.body.assignedTo !== undefined) {
+      if (req.body.assignedTo === null) {
+        maj.assignedTo = null;
+      } else {
+        if (!isValidId(req.body.assignedTo)) {
+          return res.status(400).json({ message: "Identifiant invalide." });
+        }
+        if (!(await isAssignable(project, req.body.assignedTo))) {
+          return res
+            .status(400)
+            .json({ message: "L'utilisateur assigné n'est pas membre du projet." });
+        }
+        maj.assignedTo = req.body.assignedTo;
+      }
+    }
+
+    if (Object.keys(maj).length === 0) {
+      return res.status(400).json({ message: "Aucun champ à modifier." });
+    }
+
+    const updated = await Task.findOneAndUpdate({ _id: id }, maj, {
+      new: true,
+      runValidators: true,
+    });
+    if (!updated) {
+      return res.status(404).json({ message: "Tâche introuvable." });
+    }
+
+    res.json({ task: updated });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+};
+
+export const deleteTask = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidId(id)) {
+      return res.status(400).json({ message: "Identifiant invalide." });
+    }
+
+    const found = await findAccessibleTask(id, req.user);
+    if (!found) {
+      return res.status(404).json({ message: "Tâche introuvable." });
+    }
+
+    if (!canManageTask(found.task, found.project, req.user)) {
+      return res
+        .status(403)
+        .json({ message: "Vous n'avez pas le droit de supprimer cette tâche." });
+    }
+
+    await Task.findOneAndDelete({ _id: id });
+
+    res.json({ message: "Tâche supprimée." });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Erreur serveur." });
