@@ -16,6 +16,18 @@ const canViewProject = (project, user) =>
   isSameId(project.owner, user.id) ||
   isSameId(project.supervisorId, user.id);
 
+const TEXT_FIELDS = ["titre", "description", "categorie"];
+
+// Seuls le propriétaire et l'admin gèrent un projet
+const canManageProject = (project, user) =>
+  user.role === "admin" || isSameId(project.owner, user.id);
+
+const parseDate = (value) => {
+  if (!isFilled(value)) return null;
+  const date = new Date(value);
+  return isNaN(date) ? null : date;
+};
+
 export const createProject = async (req, res) => {
   try {
     const { titre, description, categorie, dateDebut, deadline, statut, visibility } = req.body;
@@ -102,6 +114,119 @@ export const getProjectById = async (req, res) => {
     }
 
     res.json({ project });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+};
+export const updateProject = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Identifiant invalide." });
+    }
+
+    const project = await Project.findById(id);
+    if (!project || !canViewProject(project, req.user)) {
+      return res.status(404).json({ message: "Projet introuvable." });
+    }
+    if (!canManageProject(project, req.user)) {
+      return res
+        .status(403)
+        .json({ message: "Vous n'avez pas le droit de modifier ce projet." });
+    }
+
+    // Mise à jour partielle : seulement les champs fournis.
+    // owner et supervisorId sont volontairement ignorés.
+    const maj = {};
+
+    for (const field of TEXT_FIELDS) {
+      if (req.body[field] !== undefined) {
+        if (!isFilled(req.body[field])) {
+          return res
+            .status(400)
+            .json({ message: "Les champs fournis ne peuvent pas être vides." });
+        }
+        maj[field] = req.body[field];
+      }
+    }
+
+    if (req.body.dateDebut !== undefined) {
+      const debut = parseDate(req.body.dateDebut);
+      if (!debut) return res.status(400).json({ message: "Date invalide." });
+      maj.dateDebut = debut;
+    }
+    if (req.body.deadline !== undefined) {
+      const fin = parseDate(req.body.deadline);
+      if (!fin) return res.status(400).json({ message: "Date invalide." });
+      maj.deadline = fin;
+    }
+
+    // Cohérence des dates, en tenant compte des valeurs déjà enregistrées
+    const debutFinal = maj.dateDebut ?? project.dateDebut;
+    const finFinal = maj.deadline ?? project.deadline;
+    if (finFinal < debutFinal) {
+      return res
+        .status(400)
+        .json({ message: "La date limite ne peut pas précéder la date de début." });
+    }
+
+    if (req.body.statut !== undefined) {
+      if (!STATUTS.includes(req.body.statut)) {
+        return res.status(400).json({ message: "Statut invalide." });
+      }
+      maj.statut = req.body.statut;
+    }
+    if (req.body.visibility !== undefined) {
+      if (!VISIBILITIES.includes(req.body.visibility)) {
+        return res.status(400).json({ message: "Visibilité invalide." });
+      }
+      maj.visibility = req.body.visibility;
+    }
+
+    if (Object.keys(maj).length === 0) {
+      return res.status(400).json({ message: "Aucun champ à modifier." });
+    }
+
+    const updated = await Project.findOneAndUpdate({ _id: id }, maj, {
+      new: true,
+      runValidators: true,
+    });
+    if (!updated) {
+      return res.status(404).json({ message: "Projet introuvable." });
+    }
+
+    res.json({ project: updated });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+};
+
+export const deleteProject = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Identifiant invalide." });
+    }
+
+    const project = await Project.findById(id);
+    if (!project || !canViewProject(project, req.user)) {
+      return res.status(404).json({ message: "Projet introuvable." });
+    }
+    if (!canManageProject(project, req.user)) {
+      return res
+        .status(403)
+        .json({ message: "Vous n'avez pas le droit de supprimer ce projet." });
+    }
+
+    // Phases 4 et 5 : supprimer aussi ses memberships et ses tâches
+    // avec un filtre précis { projectId: id }
+    await Project.findOneAndDelete({ _id: id });
+
+    res.json({ message: "Projet supprimé." });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Erreur serveur." });
