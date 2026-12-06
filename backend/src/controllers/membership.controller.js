@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Membership from "../models/Membership.js";
 import Project from "../models/Project.js";
 import User from "../models/User.js";
-import { canViewProject, isSameId } from "./project.controller.js";
+import { canViewProject, getMemberProjectIds, isSameId } from "./project.controller.js";
 
 const TYPES = ["invitation", "demande"];
 
@@ -40,7 +40,8 @@ export const createMembership = async (req, res) => {
     }
 
     const project = await Project.findById(projectId);
-    if (!project || !canViewProject(project, req.user)) {
+    const memberProjectIds = await getMemberProjectIds(req.user.id);
+    if (!project || !canViewProject(project, req.user, memberProjectIds)) {
       return res.status(404).json({ message: "Projet introuvable." });
     }
 

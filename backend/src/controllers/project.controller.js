@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Project from "../models/Project.js";
+import Membership from "../models/Membership.js";
 
 const STATUTS = ["planifie", "en_cours", "termine"];
 const VISIBILITIES = ["public", "private"];
@@ -10,11 +11,29 @@ export const isSameId = (a, b) => a != null && b != null && String(a) === String
 
 // Règle unique de visibilité.
 // Phase 4 : ajouter ici les membres acceptés.
-export const canViewProject = (project, user) =>
+// Ids des projets dont l'utilisateur est membre accepté :
+// invité (invitation) ou demandeur (demande)
+export const getMemberProjectIds = async (userId) => {
+  const invitations = await Membership.find({
+    targetUserId: userId,
+    type: "invitation",
+    statut: "accepted",
+  });
+  const demandes = await Membership.find({
+    owner: userId,
+    type: "demande",
+    statut: "accepted",
+  });
+  return new Set([...invitations, ...demandes].map((m) => String(m.projectId)));
+};
+
+// Règle unique de visibilité
+export const canViewProject = (project, user, memberProjectIds) =>
   project.visibility === "public" ||
   user.role === "admin" ||
   isSameId(project.owner, user.id) ||
-  isSameId(project.supervisorId, user.id);
+  isSameId(project.supervisorId, user.id) ||
+  memberProjectIds.has(String(project._id));
 
 const TEXT_FIELDS = ["titre", "description", "categorie"];
 
@@ -83,7 +102,8 @@ export const getProjects = async (req, res) => {
     }
 
     const all = await Project.find().sort({ createdAt: -1 });
-    let projects = all.filter((p) => canViewProject(p, req.user));
+    const memberProjectIds = await getMemberProjectIds(req.user.id);
+    let projects = all.filter((p) => canViewProject(p, req.user, memberProjectIds));
 
     if (filter === "public") {
       projects = projects.filter((p) => p.visibility === "public");
@@ -107,9 +127,8 @@ export const getProjectById = async (req, res) => {
     }
 
     const project = await Project.findById(id);
-
-    // Même réponse si le projet n'existe pas ou n'est pas accessible
-    if (!project || !canViewProject(project, req.user)) {
+    const memberProjectIds = await getMemberProjectIds(req.user.id);
+    if (!project || !canViewProject(project, req.user, memberProjectIds)) {
       return res.status(404).json({ message: "Projet introuvable." });
     }
 
@@ -128,7 +147,8 @@ export const updateProject = async (req, res) => {
     }
 
     const project = await Project.findById(id);
-    if (!project || !canViewProject(project, req.user)) {
+    const memberProjectIds = await getMemberProjectIds(req.user.id);
+    if (!project || !canViewProject(project, req.user, memberProjectIds)) {
       return res.status(404).json({ message: "Projet introuvable." });
     }
     if (!canManageProject(project, req.user)) {
@@ -213,7 +233,8 @@ export const deleteProject = async (req, res) => {
     }
 
     const project = await Project.findById(id);
-    if (!project || !canViewProject(project, req.user)) {
+    const memberProjectIds = await getMemberProjectIds(req.user.id);
+    if (!project || !canViewProject(project, req.user, memberProjectIds)) {
       return res.status(404).json({ message: "Projet introuvable." });
     }
     if (!canManageProject(project, req.user)) {
@@ -225,6 +246,10 @@ export const deleteProject = async (req, res) => {
     // Phases 4 et 5 : supprimer aussi ses memberships et ses tâches
     // avec un filtre précis { projectId: id }
     await Project.findOneAndDelete({ _id: id });
+
+    // Supprimer aussi ses adhésions (filtre précis, jamais de filtre vide)
+    await Membership.deleteMany({ projectId: id });
+    // Phase 5 : supprimer aussi ses tâches avec { projectId: id }
 
     res.json({ message: "Projet supprimé." });
   } catch (err) {
