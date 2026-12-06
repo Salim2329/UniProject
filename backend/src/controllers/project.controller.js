@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Project from "../models/Project.js";
 import Membership from "../models/Membership.js";
+import User from "../models/User.js";
 
 const STATUTS = ["planifie", "en_cours", "termine"];
 const VISIBILITIES = ["public", "private"];
@@ -34,6 +35,39 @@ export const canViewProject = (project, user, memberProjectIds) =>
   isSameId(project.owner, user.id) ||
   isSameId(project.supervisorId, user.id) ||
   memberProjectIds.has(String(project._id));
+
+// Résumé public d'un utilisateur : jamais d'e-mail ni de mot de passe
+const getUserSummary = async (userId) => {
+  if (!userId) return null;
+  const user = await User.findById(userId);
+  return user ? { id: user._id, nom: user.nom } : null;
+};
+
+// Membres acceptés d'un projet : invité (invitation) ou demandeur (demande)
+const getProjectMembers = async (projectId) => {
+  const invitations = await Membership.find({
+    projectId,
+    type: "invitation",
+    statut: "accepted",
+  });
+  const demandes = await Membership.find({
+    projectId,
+    type: "demande",
+    statut: "accepted",
+  });
+
+  const ids = new Set([
+    ...invitations.map((m) => String(m.targetUserId)),
+    ...demandes.map((m) => String(m.owner)),
+  ]);
+
+  const members = [];
+  for (const id of ids) {
+    const summary = await getUserSummary(id);
+    if (summary) members.push(summary);
+  }
+  return members;
+};
 
 const TEXT_FIELDS = ["titre", "description", "categorie"];
 
@@ -132,7 +166,11 @@ export const getProjectById = async (req, res) => {
       return res.status(404).json({ message: "Projet introuvable." });
     }
 
-    res.json({ project });
+    const owner = await getUserSummary(project.owner);
+    const supervisor = await getUserSummary(project.supervisorId);
+    const members = await getProjectMembers(project._id);
+
+    res.json({ project, owner, supervisor, members });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Erreur serveur." });
