@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import authRoutes from "./routes/auth.routes.js";
 import projectRoutes from "./routes/project.routes.js";
+import membershipRoutes from "./routes/membership.routes.js";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use(express.json({ limit: "10kb" }));
 // 4. Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
+app.use("/api/memberships", membershipRoutes);
 
 // 5. Route introuvable (404)
 app.use((req, res) => {

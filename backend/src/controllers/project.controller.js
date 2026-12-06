@@ -6,11 +6,11 @@ const VISIBILITIES = ["public", "private"];
 
 const isFilled = (value) => typeof value === "string" && value.trim() !== "";
 
-const isSameId = (a, b) => a != null && b != null && String(a) === String(b);
+export const isSameId = (a, b) => a != null && b != null && String(a) === String(b);
 
 // Règle unique de visibilité.
 // Phase 4 : ajouter ici les membres acceptés.
-const canViewProject = (project, user) =>
+export const canViewProject = (project, user) =>
   project.visibility === "public" ||
   user.role === "admin" ||
   isSameId(project.owner, user.id) ||
