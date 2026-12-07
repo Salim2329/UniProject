@@ -6,7 +6,7 @@ export const notFound = (req, res) => {
 };
 
 // Express reconnaît un gestionnaire d'erreurs à ses quatre paramètres.
-export const errorHandler = (err, req, res, next) => {
+export const errorHandler = (err, req, res, _next) => {
   if (err instanceof HttpError) {
     return res.status(err.status).json({ message: err.message });
   }

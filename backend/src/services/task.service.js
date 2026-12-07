@@ -1,3 +1,4 @@
+import Project from "../models/Project.js";
 import Task, { PRIORITES, TASK_STATUTS } from "../models/Task.js";
 import HttpError from "../utils/HttpError.js";
 import {
@@ -16,7 +17,6 @@ import {
   sameId,
   teamProjectIds,
 } from "./access.service.js";
-import Project from "../models/Project.js";
 
 const TITLE = { label: "Le titre", max: 120 };
 const DESCRIPTION = { label: "La description", max: 2000 };
@@ -49,7 +49,6 @@ const loadTask = async (user, taskId) => {
   return { task, project, access };
 };
 
-// Gestion complète : admin, propriétaire du projet, ou créateur encore membre.
 const canManageTask = (task, access, user) =>
   access.isAdmin || access.isOwner || (access.isMember && sameId(task.owner, user.id));
 

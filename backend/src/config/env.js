@@ -5,6 +5,9 @@ export const assertEnv = () => {
   if (missing.length > 0) {
     throw new Error(`Variables d'environnement manquantes : ${missing.join(", ")}`);
   }
+  if (process.env.JWT_SECRET.startsWith("remplacer")) {
+    throw new Error("Remplacez JWT_SECRET dans backend/.env par une chaîne aléatoire.");
+  }
   if (process.env.JWT_SECRET.length < 32) {
     throw new Error("JWT_SECRET doit contenir au moins 32 caractères.");
   }
