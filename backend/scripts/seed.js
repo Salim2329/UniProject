@@ -34,7 +34,7 @@ const run = async () => {
   if (await User.estimatedDocumentCount()) {
     if (!reset) {
       throw new Error(
-        "La base contient déjà des données. Relancez avec « npm run seed -- --reset » pour tout effacer."
+        "La base contient déjà des données. Relancez avec « npm run seed:reset » pour tout effacer."
       );
     }
     await Promise.all([

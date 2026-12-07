@@ -25,7 +25,7 @@ un administrateur attribue un encadrant (enseignant) à chaque projet.
 
 ```
 UniProject/
-├── package.json                 scripts racine (setup, dev, seed, test, lint, build)
+├── package.json                 scripts racine (setup, dev, seed, seed:reset, test, lint, build)
 ├── backend/
 │   ├── server.js                point d'entrée : vérifie l'environnement, connecte MongoDB, démarre l'API
 │   ├── scripts/
@@ -97,7 +97,7 @@ npm run dev            # API sur http://localhost:5000/api, interface sur http:/
 ```
 
 `npm run seed` refuse de toucher une base qui contient déjà des données ;
-`npm run seed -- --reset` l'efface puis la remplit à nouveau.
+`npm run seed:reset` l'efface puis la remplit à nouveau.
 
 Sans les données de démonstration, créez votre compte depuis `/signup`, puis rendez-le
 administrateur : `npm run make-admin --prefix backend -- votre.email@exemple.com`.
@@ -129,6 +129,7 @@ administrateur : `npm run make-admin --prefix backend -- votre.email@exemple.com
 | `npm run setup`    | installe les dépendances du backend et du frontend         |
 | `npm run dev`      | lance l'API (rechargement automatique) et l'interface Vite |
 | `npm run seed`     | insère les données de démonstration                        |
+| `npm run seed:reset` | efface la base puis insère les données de démonstration  |
 | `npm test`         | lance les tests de l'API (base MongoDB en mémoire)         |
 | `npm run lint`     | analyse le code du frontend (oxlint)                       |
 | `npm run build`    | construit l'interface de production dans `frontend/dist`   |
