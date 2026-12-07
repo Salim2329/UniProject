@@ -32,9 +32,15 @@ export default function HomePage() {
         {erreur !== "" && <p className={errorClass}>{erreur}</p>}
         {apiMessage !== "" && <p>Réponse de l'API : {apiMessage}</p>}
 
-        <p className="mt-4">
+        <p className="mt-4 flex flex-wrap gap-4">
+          <Link to="/login" className={linkClass}>
+            Se connecter
+          </Link>
+          <Link to="/signup" className={linkClass}>
+            S'inscrire
+          </Link>
           <Link to="/introuvable" className={linkClass}>
-            Tester la page 404
+            Page 404
           </Link>
         </p>
       </div>

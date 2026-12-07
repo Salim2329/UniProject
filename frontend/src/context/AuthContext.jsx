@@ -2,6 +2,8 @@ import { createContext, useEffect, useState } from "react";
 import { apiFetch } from "../api.js";
 
 export const AuthContext = createContext(null);
+// Page d'accueil selon le rôle : admin -> /admin, les autres -> /dashboard
+export const getHomePath = (user) => (user.role === "admin" ? "/admin" : "/dashboard");
 
 const clearSession = () => {
   localStorage.removeItem("token");
