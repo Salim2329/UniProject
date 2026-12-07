@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+/* Mode sombre piloté par la classe "dark" sur la racine (R10.2) */
+@custom-variant dark (&:where(.dark, .dark *));
