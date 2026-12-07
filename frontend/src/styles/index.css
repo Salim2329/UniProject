@@ -1,0 +1,112 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #f5f6f8;
+  --surface: #ffffff;
+  --surface-muted: #f0f2f5;
+  --line: #e1e4e9;
+  --line-strong: #c9ced6;
+  --fg: #14171c;
+  --fg-muted: #586170;
+  --fg-subtle: #858e9c;
+  --accent: #1d5c87;
+  --accent-hover: #164a6d;
+  --accent-soft: #e4eef6;
+  --accent-fg: #ffffff;
+  --danger: #b42318;
+  --danger-hover: #932015;
+  --danger-soft: #fdecea;
+  --success: #12704a;
+  --success-soft: #e3f4ec;
+  --warning: #9a5b00;
+  --warning-soft: #fcf1dc;
+  --ring: #1d5c87;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0e1115;
+  --surface: #151a20;
+  --surface-muted: #1c222a;
+  --line: #262d37;
+  --line-strong: #37404d;
+  --fg: #e7eaee;
+  --fg-muted: #a1aab7;
+  --fg-subtle: #6d7684;
+  --accent: #5ea6d9;
+  --accent-hover: #80bae3;
+  --accent-soft: #14283a;
+  --accent-fg: #08131c;
+  --danger: #f2877b;
+  --danger-hover: #f6a69c;
+  --danger-soft: #3a1915;
+  --success: #5cc594;
+  --success-soft: #11301f;
+  --warning: #e5b25f;
+  --warning-soft: #33260e;
+  --ring: #5ea6d9;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-ring: var(--ring);
+}
+
+@theme {
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-overlay: 0 12px 32px -8px rgb(16 24 40 / 0.24), 0 4px 8px -4px rgb(16 24 40 / 0.1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-sm text-fg;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  ::selection {
+    @apply bg-accent-soft;
+  }
+}
