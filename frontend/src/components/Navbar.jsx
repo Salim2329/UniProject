@@ -16,8 +16,11 @@ const publicLinks = [
   { to: "/signup", label: "Inscription" },
 ];
 
-// Les prochaines étapes ajouteront ici : Projets, Tâches, Invitations...
-const userLinks = [{ to: "/dashboard", label: "Tableau de bord" }];
+// Les prochaines étapes ajouteront ici : Tâches, Invitations...
+const userLinks = [
+  { to: "/dashboard", label: "Tableau de bord" },
+  { to: "/projects", label: "Projets" },
+];
 
 const adminLinks = [{ to: "/admin", label: "Administration" }];
 

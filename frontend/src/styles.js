@@ -37,10 +37,10 @@ export const secondaryLinkClass =
 export const labelClass = "mb-1 block text-sm font-medium";
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:[color-scheme:dark]";
 
 export const inputErrorClass =
-  "w-full rounded-lg border border-red-500 bg-white px-3 py-2 text-slate-900 focus:border-red-500 focus:outline-none dark:bg-slate-700 dark:text-slate-100";
+  "w-full rounded-lg border border-red-500 bg-white px-3 py-2 text-slate-900 focus:border-red-500 focus:outline-none dark:bg-slate-700 dark:text-slate-100 dark:[color-scheme:dark]";
 
 export const fieldErrorClass = "mt-1 text-sm text-red-600 dark:text-red-400";
 
@@ -81,3 +81,13 @@ export const progressBarClass = "h-full rounded-full bg-blue-600 dark:bg-blue-50
 
 export const outlineButtonClass =
   "rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-200 dark:border-slate-600 dark:hover:bg-slate-700";
+
+// Projets
+export const projectCardClass =
+  "flex flex-col rounded-xl bg-white p-5 shadow dark:bg-slate-800";
+
+export const filterButtonClass =
+  "rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-200 dark:border-slate-600 dark:hover:bg-slate-700";
+
+export const filterButtonActiveClass =
+  "rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-sm text-white";

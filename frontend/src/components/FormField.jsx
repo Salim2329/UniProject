@@ -8,25 +8,34 @@ export default function FormField({
   onChange,
   error = "",
   autoComplete,
+  placeholder,
+  multiline = false,
 }) {
   const hasError = error !== "";
+
+  const commonProps = {
+    id: name,
+    name,
+    value,
+    onChange,
+    placeholder,
+    "aria-invalid": hasError,
+    "aria-describedby": hasError ? `${name}-error` : undefined,
+    className: hasError ? inputErrorClass : inputClass,
+  };
 
   return (
     <div className="mb-4">
       <label htmlFor={name} className={labelClass}>
         {label}
       </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        value={value}
-        onChange={onChange}
-        autoComplete={autoComplete}
-        aria-invalid={hasError}
-        aria-describedby={hasError ? `${name}-error` : undefined}
-        className={hasError ? inputErrorClass : inputClass}
-      />
+
+      {multiline ? (
+        <textarea rows={4} {...commonProps} />
+      ) : (
+        <input type={type} autoComplete={autoComplete} {...commonProps} />
+      )}
+
       {hasError && (
         <p id={`${name}-error`} className={fieldErrorClass}>
           {error}

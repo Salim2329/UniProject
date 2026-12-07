@@ -40,3 +40,20 @@ export const validateSignup = ({ nom, email, password, confirm }) => {
 
   return errors;
 };
+export const validateProject = ({ titre, description, categorie, dateDebut, deadline }) => {
+  const errors = {};
+
+  if (titre.trim() === "") errors.titre = "Le titre est obligatoire.";
+  if (description.trim() === "") errors.description = "La description est obligatoire.";
+  if (categorie.trim() === "") errors.categorie = "La catégorie est obligatoire.";
+  if (dateDebut === "") errors.dateDebut = "La date de début est obligatoire.";
+
+  if (deadline === "") {
+    errors.deadline = "La date limite est obligatoire.";
+  } else if (dateDebut !== "" && deadline < dateDebut) {
+    // Les dates "aaaa-mm-jj" se comparent comme du texte
+    errors.deadline = "La date limite ne peut pas précéder la date de début.";
+  }
+
+  return errors;
+};
