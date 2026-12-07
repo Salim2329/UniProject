@@ -1,49 +1,67 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { cardClass, errorClass, linkClass, pageClass, titleClass } from "../styles.js";
+import { getHomePath } from "../context/AuthContext.jsx";
+import useAuth from "../hooks/useAuth.js";
+import {
+  contentClass,
+  featureCardClass,
+  primaryLinkClass,
+  secondaryLinkClass,
+} from "../styles.js";
+
+const features = [
+  {
+    title: "Projets",
+    text: "Créez des projets publics ou privés, avec description, catégorie et dates.",
+  },
+  {
+    title: "Équipes",
+    text: "Invitez vos camarades ou demandez à rejoindre un projet public.",
+  },
+  {
+    title: "Tâches",
+    text: "Répartissez le travail, fixez priorités et échéances, suivez l'avancement.",
+  },
+];
 
 export default function HomePage() {
-  const [apiMessage, setApiMessage] = useState("");
-  const [erreur, setErreur] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const testApi = async () => {
-      try {
-        const res = await fetch("http://localhost:5000/api/auth/me");
-        const json = await res.json();
-        setApiMessage(`${res.status} : ${json.message}`);
-      } catch (err) {
-        setErreur("Impossible de joindre l'API. Le backend est-il lancé ?");
-      } finally {
-        setLoading(false);
-      }
-    };
-    testApi();
-  }, []);
+  const { user } = useAuth();
 
   return (
-    <div className={pageClass}>
-      <div className={cardClass}>
-        <h1 className={titleClass}>UniProject</h1>
-        <p className="mb-4">Le frontend est initialisé.</p>
-
-        {loading && <p>Test de l'API en cours…</p>}
-        {erreur !== "" && <p className={errorClass}>{erreur}</p>}
-        {apiMessage !== "" && <p>Réponse de l'API : {apiMessage}</p>}
-
-        <p className="mt-4 flex flex-wrap gap-4">
-          <Link to="/login" className={linkClass}>
-            Se connecter
-          </Link>
-          <Link to="/signup" className={linkClass}>
-            S'inscrire
-          </Link>
-          <Link to="/introuvable" className={linkClass}>
-            Page 404
-          </Link>
+    <div className={contentClass}>
+      <section className="py-12 text-center">
+        <h1 className="text-4xl font-bold">UniProject</h1>
+        <p className="mx-auto mt-4 max-w-2xl text-lg">
+          La plateforme collaborative des étudiants et des enseignants : créez vos
+          projets universitaires, constituez vos équipes, répartissez les tâches et
+          suivez l'avancement au même endroit.
         </p>
-      </div>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          {user === null ? (
+            <>
+              <Link to="/signup" className={primaryLinkClass}>
+                Créer un compte
+              </Link>
+              <Link to="/login" className={secondaryLinkClass}>
+                Se connecter
+              </Link>
+            </>
+          ) : (
+            <Link to={getHomePath(user)} className={primaryLinkClass}>
+              Aller à mon espace
+            </Link>
+          )}
+        </div>
+      </section>
+
+      <section className="grid gap-4 sm:grid-cols-3">
+        {features.map((feature) => (
+          <div key={feature.title} className={featureCardClass}>
+            <h2 className="mb-2 text-lg font-semibold">{feature.title}</h2>
+            <p className="text-sm">{feature.text}</p>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }
