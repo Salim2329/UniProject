@@ -69,3 +69,15 @@ export const logoutButtonClass =
 
 export const badgeClass =
   "rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-200";
+// Tableau de bord et listes
+export const panelClass = "rounded-xl bg-white p-5 shadow dark:bg-slate-800";
+
+export const mutedClass = "text-sm text-slate-500 dark:text-slate-400";
+
+export const progressTrackClass =
+  "h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700";
+
+export const progressBarClass = "h-full rounded-full bg-blue-600 dark:bg-blue-500";
+
+export const outlineButtonClass =
+  "rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-200 dark:border-slate-600 dark:hover:bg-slate-700";
