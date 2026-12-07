@@ -1,30 +1,24 @@
-import jwt from "jsonwebtoken";
+import User from "../models/User.js";
+import HttpError from "../utils/HttpError.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import { verifyToken } from "../services/auth.service.js";
 
-export const protect = (req, res, next) => {
-  const header = req.headers.authorization;
+export const protect = asyncHandler(async (req, res, next) => {
+  const header = req.headers.authorization ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!token) throw HttpError.unauthorized("Non autorisé : token manquant.");
 
-  if (!header || !header.startsWith("Bearer ")) {
-    return res.status(401).json({ message: "Non autorisé : token manquant." });
-  }
+  const payload = verifyToken(token);
+  const user = await User.findById(payload.id, { nom: 1, role: 1 }).lean();
+  if (!user) throw HttpError.unauthorized("Session invalide ou expirée.");
 
-  const token = header.slice(7).trim();
-  if (!token) {
-    return res.status(401).json({ message: "Non autorisé : token manquant." });
-  }
+  req.user = { id: String(user._id), nom: user.nom, role: user.role };
+  next();
+});
 
-  try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
-    next();
-  } catch (err) {
-    res.status(401).json({ message: "Token invalide ou expiré." });
-  }
-};
-
-// À utiliser APRÈS protect
 export const adminOnly = (req, res, next) => {
-  if (req.user.role !== "admin") {
-    return res.status(403).json({ message: "Accès réservé aux administrateurs." });
+  if (req.user?.role !== "admin") {
+    return next(HttpError.forbidden("Accès réservé aux administrateurs."));
   }
   next();
 };
-

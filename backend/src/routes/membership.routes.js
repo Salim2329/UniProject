@@ -1,18 +1,15 @@
-import express from "express";
-import {
-  createMembership,
-  getMemberships,
-  respondToMembership,
-} from "../controllers/membership.controller.js";
+import { Router } from "express";
+import * as memberships from "../controllers/membership.controller.js";
 import { protect } from "../middleware/auth.js";
+import asyncHandler from "../utils/asyncHandler.js";
 
-const router = express.Router();
+const router = Router();
 
-// Toutes les routes de ce fichier exigent d'être connecté (R7.8)
 router.use(protect);
 
-router.get("/", getMemberships);
-router.post("/", createMembership);
-router.put("/:id", respondToMembership);
+router.get("/", asyncHandler(memberships.list));
+router.post("/", asyncHandler(memberships.create));
+router.patch("/:id", asyncHandler(memberships.respond));
+router.delete("/:id", asyncHandler(memberships.cancel));
 
 export default router;

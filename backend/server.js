@@ -1,17 +1,17 @@
 import "dotenv/config";
-import mongoose from "mongoose";
-import app from "./src/app.js";
-
-const PORT = process.env.PORT || 5000;
+import { assertEnv, env } from "./src/config/env.js";
+import { connectDatabase } from "./src/config/db.js";
+import { createApp } from "./src/app.js";
 
 try {
-  await mongoose.connect(process.env.MONGO_URI);
+  assertEnv();
+  await connectDatabase(env.mongoUri);
   console.log("MongoDB connecté.");
 
-  app.listen(PORT, () => {
-    console.log(`Serveur démarré sur http://localhost:${PORT}`);
+  createApp().listen(env.port, () => {
+    console.log(`API démarrée sur http://localhost:${env.port}/api`);
   });
 } catch (err) {
-  console.error("Échec de la connexion à MongoDB :", err.message);
+  console.error("Démarrage impossible :", err.message);
   process.exit(1);
 }

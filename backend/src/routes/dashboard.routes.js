@@ -1,12 +1,10 @@
-import express from "express";
-import { getDashboard } from "../controllers/dashboard.controller.js";
+import { Router } from "express";
+import * as dashboard from "../controllers/dashboard.controller.js";
 import { protect } from "../middleware/auth.js";
+import asyncHandler from "../utils/asyncHandler.js";
 
-const router = express.Router();
+const router = Router();
 
-// Toutes les routes de ce fichier exigent d'être connecté (R7.8)
-router.use(protect);
-
-router.get("/", getDashboard);
+router.get("/", protect, asyncHandler(dashboard.show));
 
 export default router;

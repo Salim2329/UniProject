@@ -1,31 +1,20 @@
-import express from "express";
-import {
-  createProject,
-  getProjects,
-  getProjectById,
-  updateProject,
-  deleteProject,
-  setSupervisor,
-  getSupervisedProjects,
-} from "../controllers/project.controller.js";
-import { protect, adminOnly } from "../middleware/auth.js";
+import { Router } from "express";
+import * as projects from "../controllers/project.controller.js";
+import { adminOnly, protect } from "../middleware/auth.js";
+import asyncHandler from "../utils/asyncHandler.js";
 
-const router = express.Router();
+const router = Router();
 
-// Toutes les routes de ce fichier exigent d'être connecté (R7.8)
 router.use(protect);
 
-router.get("/", getProjects);
-router.post("/", createProject);
-
-// "/supervised" AVANT "/:id", sinon Express le prendrait pour un identifiant
-router.get("/supervised", getSupervisedProjects);
-
-router.get("/:id", getProjectById);
-router.put("/:id", updateProject);
-router.delete("/:id", deleteProject);
-
-// Réservé aux administrateurs : protect (ci-dessus) puis adminOnly
-router.put("/:id/supervisor", adminOnly, setSupervisor);
+router.get("/", asyncHandler(projects.list));
+router.post("/", asyncHandler(projects.create));
+router.get("/supervised", asyncHandler(projects.listSupervised));
+router.get("/:id", asyncHandler(projects.detail));
+router.patch("/:id", asyncHandler(projects.update));
+router.delete("/:id", asyncHandler(projects.remove));
+router.get("/:id/requests", asyncHandler(projects.requests));
+router.delete("/:id/members/:userId", asyncHandler(projects.removeMember));
+router.put("/:id/supervisor", adminOnly, asyncHandler(projects.setSupervisor));
 
 export default router;
