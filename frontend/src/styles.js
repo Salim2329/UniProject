@@ -116,3 +116,5 @@ export const smallButtonClass =
 
 export const smallDangerButtonClass =
   "rounded-lg bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50";
+export const smallPrimaryButtonClass =
+  "rounded-lg bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50";

@@ -10,6 +10,7 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProjectsPage from "./pages/ProjectsPage.jsx";
 import CreateProjectPage from "./pages/CreateProjectPage.jsx";
 import ProjectDetailPage from "./pages/ProjectDetailPage.jsx";
+import InvitationsPage from "./pages/InvitationsPage.jsx";
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/new" element={<CreateProjectPage />} />
           <Route path="/projects/:id" element={<ProjectDetailPage />} />
+          <Route path="/invitations" element={<InvitationsPage />} />
         </Route>
 
         {/* Pages réservées aux administrateurs */}

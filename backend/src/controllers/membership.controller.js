@@ -216,7 +216,7 @@ export const respondToMembership = async (req, res) => {
     const updated = await Membership.findOneAndUpdate(
       { _id: id, statut: "pending" },
       { statut },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     if (!updated) {
       return res.status(409).json({ message: "Cette demande a déjà été traitée." });

@@ -1,6 +1,6 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const checkEmail = (email) => {
+export const checkEmail = (email) => {
   if (email.trim() === "") return "L'e-mail est obligatoire.";
   if (!EMAIL_REGEX.test(email.trim())) return "Format d'e-mail invalide.";
   return "";

@@ -16,10 +16,11 @@ const publicLinks = [
   { to: "/signup", label: "Inscription" },
 ];
 
-// Les prochaines étapes ajouteront ici : Tâches, Invitations...
+// Les prochaines étapes ajouteront ici : l'espace enseignant.
 const userLinks = [
   { to: "/dashboard", label: "Tableau de bord" },
   { to: "/projects", label: "Projets" },
+  { to: "/invitations", label: "Invitations" },
 ];
 
 const adminLinks = [{ to: "/admin", label: "Administration" }];

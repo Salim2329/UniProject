@@ -19,6 +19,7 @@ import {
   successClass,
 } from "../styles.js";
 import TasksSection from "../components/TasksSection.jsx";
+import InviteMember from "../components/InviteMember.jsx";
 
 // Les dates sont lues en UTC ("aaaa-mm-jj"), comme le serveur les enregistre
 const toFormValues = (project) => ({
@@ -205,7 +206,11 @@ export default function ProjectDetailPage() {
               </dl>
             </section>
           </div>
-
+          {isOwner && (
+            <div className="mt-4">
+              <InviteMember projectId={project._id} members={members} />
+            </div>
+          )}
           {(roleLabel !== "" || canManage || canRequest) && (
             
             <div className="mt-4">

@@ -253,7 +253,7 @@ export const updateProject = async (req, res) => {
     }
 
     const updated = await Project.findOneAndUpdate({ _id: id }, maj, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
     if (!updated) {
@@ -335,7 +335,7 @@ export const setSupervisor = async (req, res) => {
     const updated = await Project.findOneAndUpdate(
       { _id: id },
       { supervisorId },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     if (!updated) {
       return res.status(404).json({ message: "Projet introuvable." });

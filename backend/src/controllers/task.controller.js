@@ -241,7 +241,7 @@ export const updateTask = async (req, res) => {
     }
 
     const updated = await Task.findOneAndUpdate({ _id: id }, maj, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
     if (!updated) {
