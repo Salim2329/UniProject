@@ -2,3 +2,7 @@
 
 /* Mode sombre piloté par la classe "dark" sur la racine (R10.2) */
 @custom-variant dark (&:where(.dark, .dark *));
+/* Les longs mots sans espace passent à la ligne au lieu de déborder */
+body {
+  overflow-wrap: anywhere;
+}
