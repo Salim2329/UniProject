@@ -118,3 +118,17 @@ export const smallDangerButtonClass =
   "rounded-lg bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50";
 export const smallPrimaryButtonClass =
   "rounded-lg bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50";
+// Tableaux
+export const tableWrapClass = "overflow-x-auto";
+
+export const tableClass = "w-full text-left text-sm";
+
+export const thClass =
+  "border-b border-slate-200 px-3 py-2 font-semibold dark:border-slate-700";
+
+export const tdClass =
+  "border-b border-slate-100 px-3 py-2 align-top dark:border-slate-700";
+
+export const supervisorSelectClass =
+  "max-w-56 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100";
+  
