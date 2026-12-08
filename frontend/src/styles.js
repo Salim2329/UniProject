@@ -91,3 +91,12 @@ export const filterButtonClass =
 
 export const filterButtonActiveClass =
   "rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-sm text-white";
+
+// Boutons d'action et messages
+export const primaryButtonClass =
+  "rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50";
+
+export const dangerButtonClass =
+  "rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50";
+
+export const successClass = "text-sm text-green-700 dark:text-green-400";
