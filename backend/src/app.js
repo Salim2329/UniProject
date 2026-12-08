@@ -7,6 +7,7 @@ import membershipRoutes from "./routes/membership.routes.js";
 import taskRoutes from "./routes/task.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
+import userRoutes from "./routes/user.routes.js";
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use("/api/memberships", membershipRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/users", userRoutes);
 
 // 5. Route introuvable (404)
 app.use((req, res) => {

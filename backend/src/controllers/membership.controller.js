@@ -125,13 +125,56 @@ export const getMemberships = async (req, res) => {
     // Fusion sans doublon, puis tri du plus récent au plus ancien
     const unique = new Map();
     [...received, ...sent].forEach((m) => unique.set(String(m._id), m));
-    const memberships = [...unique.values()].sort((a, b) => b.createdAt - a.createdAt);
+    const sorted = [...unique.values()].sort((a, b) => b.createdAt - a.createdAt);
+    const memberships = await addDetails(sorted);
 
     res.json({ memberships });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Erreur serveur." });
   }
+};
+// Ajoute le titre du projet et les noms des deux personnes (sans e-mail).
+// Réponse construite à la main, chaque recherche n'est faite qu'une fois.
+const addDetails = async (memberships) => {
+  const titles = new Map();
+  const names = new Map();
+
+  const projectTitle = async (id) => {
+    const key = String(id);
+    if (!titles.has(key)) {
+      const project = await Project.findById(id);
+      titles.set(key, project ? project.titre : null);
+    }
+    return titles.get(key);
+  };
+
+  const userName = async (id) => {
+    const key = String(id);
+    if (!names.has(key)) {
+      const found = await User.findById(id);
+      names.set(key, found ? found.nom : null);
+    }
+    return names.get(key);
+  };
+
+  const result = [];
+  for (const m of memberships) {
+    result.push({
+      _id: m._id,
+      projectId: m.projectId,
+      targetUserId: m.targetUserId,
+      type: m.type,
+      statut: m.statut,
+      owner: m.owner,
+      createdAt: m.createdAt,
+      updatedAt: m.updatedAt,
+      projectTitre: await projectTitle(m.projectId),
+      ownerNom: await userName(m.owner),
+      targetNom: await userName(m.targetUserId),
+    });
+  }
+  return result;
 };
 
 export const respondToMembership = async (req, res) => {
