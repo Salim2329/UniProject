@@ -57,3 +57,10 @@ export const validateProject = ({ titre, description, categorie, dateDebut, dead
 
   return errors;
 };
+export const validateTask = ({ titre }) => {
+  const errors = {};
+
+  if (titre.trim() === "") errors.titre = "Le titre est obligatoire.";
+
+  return errors;
+};

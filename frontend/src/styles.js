@@ -100,3 +100,19 @@ export const dangerButtonClass =
   "rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50";
 
 export const successClass = "text-sm text-green-700 dark:text-green-400";
+
+// Tâches
+export const overdueClass =
+  "inline-block rounded px-2 py-0.5 text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200";
+
+export const smallSelectClass =
+  "rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100";
+
+export const subPanelClass =
+  "mb-4 rounded-lg border border-slate-200 p-4 dark:border-slate-700";
+
+export const smallButtonClass =
+  "rounded-lg border border-slate-300 px-3 py-1 text-sm hover:bg-slate-200 disabled:opacity-50 dark:border-slate-600 dark:hover:bg-slate-700";
+
+export const smallDangerButtonClass =
+  "rounded-lg bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50";

@@ -18,6 +18,7 @@ import {
   serverErrorClass,
   successClass,
 } from "../styles.js";
+import TasksSection from "../components/TasksSection.jsx";
 
 // Les dates sont lues en UTC ("aaaa-mm-jj"), comme le serveur les enregistre
 const toFormValues = (project) => ({
@@ -206,6 +207,7 @@ export default function ProjectDetailPage() {
           </div>
 
           {(roleLabel !== "" || canManage || canRequest) && (
+            
             <div className="mt-4">
               <section className={panelClass}>
                 {roleLabel !== "" && <p className="mb-3 text-sm">{roleLabel}</p>}
@@ -267,6 +269,17 @@ export default function ProjectDetailPage() {
               </section>
             </div>
           )}
+            <div className="mt-4">
+            <TasksSection
+              project={project}
+              owner={owner}
+              members={members}
+              isOwner={isOwner}
+              isMember={isMember}
+              isSupervisor={isSupervisor}
+              isAdmin={isAdmin}
+            />
+          </div>
         </>
       )}
     </div>
