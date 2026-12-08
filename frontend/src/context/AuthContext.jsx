@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState } from "react";
-import { apiFetch } from "../api.js";
+import { apiFetch, SESSION_EXPIRED_EVENT } from "../api.js";
 
 export const AuthContext = createContext(null);
 // Page d'accueil selon le rôle : admin -> /admin, les autres -> /dashboard
@@ -46,6 +46,18 @@ export function AuthProvider({ children }) {
     };
 
     verify();
+  }, []);
+    // Session refusée par le serveur en cours d'utilisation : on déconnecte
+  useEffect(() => {
+    const handleExpired = () => {
+      clearSession();
+      setUser(null);
+    };
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    };
   }, []);
 
   const saveSession = (json) => {
